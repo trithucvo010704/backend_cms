@@ -3,10 +3,12 @@ package vn.ezisolutions.cloud.product_service.dto.base.responses;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import vn.ezisolutions.cloud.product_service.core.BaseConverter;
 import vn.ezisolutions.cloud.product_service.documents.product.Project;
 
 @Data
+@NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class ProjectCreateResponse {

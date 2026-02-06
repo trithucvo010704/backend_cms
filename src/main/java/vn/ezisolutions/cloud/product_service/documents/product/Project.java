@@ -34,6 +34,12 @@ public class Project {
 
     private ProjectStatus status;
 
+    @Field(name = "category_id")
+    private String categoryId;
+
+    @Field(name = "dynamic_data")
+    private Object dynamicData;
+
     private String name;
     private String description;
 
