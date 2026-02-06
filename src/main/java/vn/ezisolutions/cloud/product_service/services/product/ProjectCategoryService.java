@@ -6,6 +6,7 @@ import org.springframework.validation.ObjectError;
 import vn.ezisolutions.cloud.product_service.core.exceptions.CustomValidationException;
 import vn.ezisolutions.cloud.product_service.documents.product.ProjectCategory;
 import vn.ezisolutions.cloud.product_service.dto.base.requests.ProjectCategoryCreateRequest;
+import vn.ezisolutions.cloud.product_service.enums.CategoryType;
 import vn.ezisolutions.cloud.product_service.repositories.product.ProjectCategoryRepository;
 
 import java.text.Normalizer;
@@ -49,6 +50,12 @@ public class ProjectCategoryService {
         return repository.save(category);
     }
 
+    public List<ProjectCategory> getList(CategoryType type){
+        if( type ==null) {
+            return repository.findAll();
+        }
+        return repository.findByType(type);
+    }
     private String toSnakeCase(String str) {
         if (str == null) return "";
         String temp = Normalizer.normalize(str, Normalizer.Form.NFD);
