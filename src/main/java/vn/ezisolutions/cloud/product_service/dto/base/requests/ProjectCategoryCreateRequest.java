@@ -17,7 +17,6 @@ public class ProjectCategoryCreateRequest {
 
     private String description;
 
-    @NotEmpty(message = "Cần ít nhất một trường định nghĩa")
     private List<SchemaDefinitionRequest> schemaDefinition;
 
     @Data

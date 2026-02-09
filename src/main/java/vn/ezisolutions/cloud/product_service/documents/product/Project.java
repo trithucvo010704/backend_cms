@@ -13,7 +13,6 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-import org.springframework.data.mongodb.core.mapping.MongoId;
 import vn.ezisolutions.cloud.product_service.enums.ProjectStatus;
 
 import java.time.LocalDateTime;
@@ -37,12 +36,13 @@ public class Project {
     private String name;
     private String description;
 
+    private String categoryId;
+
     @CreatedDate
     @Field(name = "created_at")
     @JsonProperty("created_at")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
-
     @LastModifiedDate
     @Field(name = "updated_at")
     @JsonProperty("updated_at")

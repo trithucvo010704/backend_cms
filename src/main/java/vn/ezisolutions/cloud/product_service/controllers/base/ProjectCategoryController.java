@@ -21,7 +21,9 @@ public class ProjectCategoryController {
     }
 
     @GetMapping
-    public BaseResponse getList(@RequestParam(required = false) CategoryType type) {
-        return BaseResponse.success(service.getList(type));
+    public BaseResponse getAll(
+            @ModelAttribute vn.ezisolutions.cloud.product_service.dto.base.requests.PaginationRequest paginationRequest,
+            @RequestParam(required = false) CategoryType type) {
+        return BaseResponse.success(service.getAll(paginationRequest, type));
     }
 }
