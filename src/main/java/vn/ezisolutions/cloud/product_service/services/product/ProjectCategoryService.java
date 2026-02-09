@@ -13,33 +13,37 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
 @Service
 public class ProjectCategoryService {
     @Autowired
-    private ProjectCategoryRepository repository ;
+    private ProjectCategoryRepository repository;
+
     public ProjectCategory create(ProjectCategoryCreateRequest request) {
         if (repository.existsByName(request.getName())) {
             List<ObjectError> errors = new ArrayList<>();
             errors.add(new ObjectError("name", "Tên danh mục '" + request.getName() + "' đã tồn tại"));
             throw new CustomValidationException(errors);
         }
-        //Map du lieu
-        List<ProjectCategory.SchemaFieldDenifition> schemaFieldDenifition = request.getSchemaDefinition().stream()
-                .map(item->
-                {
-                    ProjectCategory.SchemaFieldDenifition def = new  ProjectCategory.SchemaFieldDenifition();
-                    def.setLabel(item.getLabel());
-                    def.setType(item.getType());
-                    def.setIsrequired(item.getIsRequired());
-                    def.setPlaceholder(item.getPlaceholder());
-                    def.setNote(item.getNote());
-                    def.setOptions(item.getOptions());
+        // Map du lieu
+        List<ProjectCategory.SchemaFieldDenifition> schemaFieldDenifition = new ArrayList<>();
+        if (request.getSchemaDefinition() != null && !request.getSchemaDefinition().isEmpty()) {
+            schemaFieldDenifition = request.getSchemaDefinition().stream()
+                    .map(item -> {
+                        ProjectCategory.SchemaFieldDenifition def = new ProjectCategory.SchemaFieldDenifition();
+                        def.setLabel(item.getLabel());
+                        def.setType(item.getType());
+                        def.setIsrequired(item.getIsRequired());
+                        def.setPlaceholder(item.getPlaceholder());
+                        def.setNote(item.getNote());
+                        def.setOptions(item.getOptions());
 
-                    // Logic tự động sinh field_key: "Diện Tích" -> "dien_tich"
-                    def.setFieldKey(toSnakeCase(item.getLabel()));
-                    return def;
+                        // Logic tự động sinh field_key: "Diện Tích" -> "dien_tich"
+                        def.setFieldKey(toSnakeCase(item.getLabel()));
+                        return def;
 
-                }).collect(Collectors.toList());
+                    }).collect(Collectors.toList());
+        }
         ProjectCategory category = ProjectCategory.builder()
                 .name(request.getName())
                 .type(request.getType())
@@ -50,7 +54,8 @@ public class ProjectCategoryService {
     }
 
     private String toSnakeCase(String str) {
-        if (str == null) return "";
+        if (str == null)
+            return "";
         String temp = Normalizer.normalize(str, Normalizer.Form.NFD);
         Pattern pattern = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
         String noAccent = pattern.matcher(temp).replaceAll("").toLowerCase().replaceAll("đ", "d");
