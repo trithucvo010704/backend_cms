@@ -97,4 +97,15 @@ public class ProjectCategoryService {
         String noAccent = pattern.matcher(temp).replaceAll("").toLowerCase().replaceAll("đ", "d");
         return noAccent.trim().replaceAll("[^a-z0-9\\s]", "").replaceAll("\\s+", "_");
     }
+
+    public void delete(String id) {
+        if (!repository.existsById(id)) {
+            throw new CustomValidationException(List.of(new ObjectError("id", "Danh mục không tồn tại")));
+        }
+        long projectCount = projectRepository.countByCategoryId(id);
+        if (projectCount > 0) {
+            throw new CustomValidationException(List.of(new ObjectError("id", "Không thể xóa danh mục đã có dự án")));
+        }
+        repository.deleteById(id);
+    }
 }

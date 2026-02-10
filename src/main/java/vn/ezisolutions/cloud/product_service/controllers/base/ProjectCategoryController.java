@@ -26,4 +26,10 @@ public class ProjectCategoryController {
             @RequestParam(required = false) CategoryType type) {
         return BaseResponse.success(service.getAll(paginationRequest, type));
     }
+
+    @DeleteMapping("/{id}")
+    public BaseResponse delete(@PathVariable String id) {
+        service.delete(id);
+        return BaseResponse.success("Xóa danh mục thành công");
+    }
 }

@@ -16,6 +16,9 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import vn.ezisolutions.cloud.product_service.enums.ProjectStatus;
 
 import java.time.LocalDateTime;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 
 @Data
 @Builder
@@ -42,16 +45,18 @@ public class Project {
     private String name;
     private String description;
 
-    private String categoryId;
-
     @CreatedDate
     @Field(name = "created_at")
     @JsonProperty("created_at")
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
     @LastModifiedDate
     @Field(name = "updated_at")
     @JsonProperty("updated_at")
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
 
