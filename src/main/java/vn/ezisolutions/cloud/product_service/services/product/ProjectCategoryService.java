@@ -25,9 +25,8 @@ public class ProjectCategoryService {
             errors.add(new ObjectError("name", "Tên danh mục '" + request.getName() + "' đã tồn tại"));
             throw new CustomValidationException(errors);
         }
-        // Map du lieu
         List<ProjectCategory.SchemaFieldDenifition> schemaFieldDenifition = new ArrayList<>();
-        if (request.getSchemaDefinition() != null && !request.getSchemaDefinition().isEmpty()) {
+        if (request.getSchemaDefinition() != null) {
             schemaFieldDenifition = request.getSchemaDefinition().stream()
                     .map(item -> {
                         ProjectCategory.SchemaFieldDenifition def = new ProjectCategory.SchemaFieldDenifition();
@@ -37,11 +36,8 @@ public class ProjectCategoryService {
                         def.setPlaceholder(item.getPlaceholder());
                         def.setNote(item.getNote());
                         def.setOptions(item.getOptions());
-
-                        // Logic tự động sinh field_key: "Diện Tích" -> "dien_tich"
                         def.setFieldKey(toSnakeCase(item.getLabel()));
                         return def;
-
                     }).collect(Collectors.toList());
         }
         ProjectCategory category = ProjectCategory.builder()
