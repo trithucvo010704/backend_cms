@@ -258,4 +258,42 @@ public class ProjectCategoryService {
                 pagedList, request.getPageable(), filteredSchemas.size());
         return new BasePagination<>(page);
     }
+
+    public List<ProjectCategory.SchemaFieldDenifition> updateSchema(String id, String fieldKey, vn.ezisolutions.cloud.product_service.dto.base.requests.ProjectCategorySchemaRequest request) {
+        ProjectCategory category = repository.findById(id)
+                .orElseThrow(
+                        () -> new CustomValidationException(
+                                List.of(new FieldError("projectCategory", "id", "Danh mục không tồn tại"))));
+        long projectCount = projectRepository.countByCategoryId(id);
+        if (projectCount > 0) {
+            throw new CustomValidationException(
+                    List.of(new FieldError("projectCategory", "id",
+                            "Danh mục này đang có dự án chạy, không thể sửa thuộc tính")));
+        }
+        boolean found = false;
+        if (category.getSchemaDenifition() != null) {
+            for (ProjectCategory.SchemaFieldDenifition def : category.getSchemaDenifition()) {
+                if (def.getFieldKey().equals(fieldKey)) {
+                    // Update fields except fieldKey to keep reference stable or allowed?
+                    // Usually we don't update fieldKey if it acts as ID.
+                    def.setLabel(request.getLabel());
+                    def.setType(request.getType());
+                    def.setIsrequired(request.getIsRequired());
+                    def.setDefaultValue(request.getDefaultValue());
+                    def.setDescription(request.getDescription());
+                    def.setOptions(request.getOptions());
+                    found = true;
+                    break;
+                }
+            }
+        }
+
+        if (!found) {
+            throw new CustomValidationException(
+                    List.of(new FieldError("projectCategory", "fieldKey", "Thuộc tính không tồn tại")));
+        }
+
+        repository.save(category);
+        return category.getSchemaDenifition();
+    }
 }

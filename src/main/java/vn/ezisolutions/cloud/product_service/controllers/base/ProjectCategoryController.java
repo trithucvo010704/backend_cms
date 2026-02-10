@@ -63,4 +63,10 @@ public class ProjectCategoryController {
                                      @ModelAttribute vn.ezisolutions.cloud.product_service.dto.base.requests.PaginationRequest paginationRequest) {
         return BaseResponse.success(service.searchSchema(id, paginationRequest));
     }
+
+    @PutMapping("/{id}/schema/{fieldKey}")
+    public BaseResponse updateSchema(@PathVariable String id, @PathVariable String fieldKey,
+                                     @RequestBody @Valid vn.ezisolutions.cloud.product_service.dto.base.requests.ProjectCategorySchemaRequest request) {
+        return BaseResponse.success(service.updateSchema(id, fieldKey, request));
+    }
 }
