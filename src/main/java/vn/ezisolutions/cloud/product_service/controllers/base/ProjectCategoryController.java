@@ -32,4 +32,10 @@ public class ProjectCategoryController {
         service.delete(id);
         return BaseResponse.success("Xóa danh mục thành công");
     }
+
+    @PutMapping("/{id}")
+    public BaseResponse update(@PathVariable String id,
+            @RequestBody @Valid vn.ezisolutions.cloud.product_service.dto.base.requests.ProjectCategoryUpdateRequest request) {
+        return BaseResponse.success(service.update(id, request));
+    }
 }
