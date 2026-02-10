@@ -193,4 +193,38 @@ public class ProjectCategoryService {
         }
         repository.save(category);
     }
+
+    public BasePagination<ProjectCategory.SchemaFieldDenifition> searchSchema(String id, vn.ezisolutions.cloud.product_service.dto.base.requests.PaginationRequest request) {
+        ProjectCategory category = repository.findById(id)
+                .orElseThrow(
+                        () -> new CustomValidationException(
+                                List.of(new FieldError("projectCategory", "id", "Danh mục không tồn tại"))));
+
+        List<ProjectCategory.SchemaFieldDenifition> allSchemas = category.getSchemaDenifition() != null
+                ? category.getSchemaDenifition()
+                : new ArrayList<>();
+        List<ProjectCategory.SchemaFieldDenifition> filteredSchemas;
+
+        if (request.getKeyword() == null || request.getKeyword().isEmpty()) {
+            filteredSchemas = allSchemas;
+        } else {
+            String lowerKeyword = request.getKeyword().toLowerCase();
+            filteredSchemas = allSchemas.stream()
+                    .filter(def -> def.getLabel().toLowerCase().contains(lowerKeyword) ||
+                            def.getFieldKey().toLowerCase().contains(lowerKeyword))
+                    .collect(Collectors.toList());
+        }
+
+        // Manual pagination
+        int start = (request.getPage() - 1) * request.getLimit();
+        int end = Math.min(start + request.getLimit(), filteredSchemas.size());
+        List<ProjectCategory.SchemaFieldDenifition> pagedList = new ArrayList<>();
+        if (start < filteredSchemas.size()) {
+            pagedList = filteredSchemas.subList(start, end);
+        }
+
+        org.springframework.data.domain.Page<ProjectCategory.SchemaFieldDenifition> page = new org.springframework.data.domain.PageImpl<>(
+                pagedList, request.getPageable(), filteredSchemas.size());
+        return new BasePagination<>(page);
+    }
 }

@@ -51,4 +51,10 @@ public class ProjectCategoryController {
         service.removeSchema(id, fieldKey);
         return BaseResponse.success("Xóa thuộc tính thành công");
     }
+
+    @GetMapping("/{id}/schema/search")
+    public BaseResponse searchSchema(@PathVariable String id,
+                                     @ModelAttribute vn.ezisolutions.cloud.product_service.dto.base.requests.PaginationRequest paginationRequest) {
+        return BaseResponse.success(service.searchSchema(id, paginationRequest));
+    }
 }
