@@ -61,8 +61,11 @@ public class ProjectCategory {
         private FieldType type ;
         @Field(name = "is_required")
         private Boolean isrequired ;
-        private String placeholder;
-        private String note ;
+//        private String placeholder;
+//        private String note ;
+        @Field(name = "default_value")
+        private String defaultValue ;
+        private String description ;
         private List<String> options ; // Danh cho select
 
 

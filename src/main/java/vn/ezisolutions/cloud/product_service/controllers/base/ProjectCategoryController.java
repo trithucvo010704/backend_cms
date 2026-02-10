@@ -32,4 +32,11 @@ public class ProjectCategoryController {
         service.delete(id);
         return BaseResponse.success("Xóa danh mục thành công");
     }
+
+
+    @PostMapping("/{id}/schema")
+    public BaseResponse addSchema(@PathVariable String id,
+                                  @RequestBody @Valid vn.ezisolutions.cloud.product_service.dto.base.requests.ProjectCategorySchemaRequest request) {
+        return BaseResponse.success(service.addSchema(id, request));
+    }
 }

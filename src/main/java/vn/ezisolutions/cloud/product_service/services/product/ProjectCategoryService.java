@@ -12,6 +12,7 @@ import vn.ezisolutions.cloud.product_service.dto.base.responses.ProjectCategoryR
 import vn.ezisolutions.cloud.product_service.enums.CategoryType;
 import vn.ezisolutions.cloud.product_service.repositories.product.ProjectCategoryRepository;
 import vn.ezisolutions.cloud.product_service.repositories.product.ProjectRepository;
+import org.springframework.validation.FieldError;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -43,8 +44,8 @@ public class ProjectCategoryService {
                         def.setLabel(item.getLabel());
                         def.setType(item.getType());
                         def.setIsrequired(item.getIsRequired());
-                        def.setPlaceholder(item.getPlaceholder());
-                        def.setNote(item.getNote());
+                        def.setDefaultValue(item.getPlaceholder());
+                        def.setDescription(item.getNote());
                         def.setOptions(item.getOptions());
                         def.setFieldKey(toSnakeCase(item.getLabel()));
                         return def;
@@ -107,5 +108,43 @@ public class ProjectCategoryService {
             throw new CustomValidationException(List.of(new ObjectError("id", "Không thể xóa danh mục đã có dự án")));
         }
         repository.deleteById(id);
+    }
+
+
+    public List<ProjectCategory.SchemaFieldDenifition> addSchema(String id,
+                                                                 vn.ezisolutions.cloud.product_service.dto.base.requests.ProjectCategorySchemaRequest request) {
+        ProjectCategory category = repository.findById(id)
+                .orElseThrow(
+                        () -> new CustomValidationException(
+                                List.of(new FieldError("projectCategory", "id", "Danh mục không tồn tại"))));
+
+        if (category.getSchemaDenifition() == null) {
+            category.setSchemaDenifition(new ArrayList<>());
+        }
+
+        String fieldKey = (request.getFieldKey() != null && !request.getFieldKey().isEmpty())
+                ? request.getFieldKey()
+                : toSnakeCase(request.getLabel());
+
+        // Check if fieldKey already exists
+        boolean exists = category.getSchemaDenifition().stream()
+                .anyMatch(def -> def.getFieldKey().equals(fieldKey));
+        if (exists) {
+            throw new CustomValidationException(
+                    List.of(new FieldError("projectCategory", "fieldKey", "Thuộc tính này đã tồn tại")));
+        }
+
+        ProjectCategory.SchemaFieldDenifition def = new ProjectCategory.SchemaFieldDenifition();
+        def.setFieldKey(fieldKey);
+        def.setLabel(request.getLabel());
+        def.setType(request.getType());
+        def.setIsrequired(request.getIsRequired());
+        def.setDefaultValue(request.getDefaultValue());
+        def.setDescription(request.getDescription());
+        def.setOptions(request.getOptions());
+
+        category.getSchemaDenifition().add(def);
+        repository.save(category);
+        return category.getSchemaDenifition();
     }
 }
