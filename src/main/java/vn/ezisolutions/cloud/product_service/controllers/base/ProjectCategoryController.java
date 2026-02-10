@@ -39,4 +39,10 @@ public class ProjectCategoryController {
                                   @RequestBody @Valid vn.ezisolutions.cloud.product_service.dto.base.requests.ProjectCategorySchemaRequest request) {
         return BaseResponse.success(service.addSchema(id, request));
     }
+
+    @GetMapping("/{id}/schema")
+    public BaseResponse getSchema(@PathVariable String id,
+                                  @ModelAttribute vn.ezisolutions.cloud.product_service.dto.base.requests.PaginationRequest paginationRequest) {
+        return BaseResponse.success(service.getSchema(id, paginationRequest));
+    }
 }
