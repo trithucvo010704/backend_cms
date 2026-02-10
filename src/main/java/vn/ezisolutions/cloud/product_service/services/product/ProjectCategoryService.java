@@ -201,4 +201,27 @@ public class ProjectCategoryService {
                 pagedList, request.getPageable(), allSchemas.size());
         return new BasePagination<>(page);
     }
+
+    public void removeSchema(String id, String fieldKey) {
+        ProjectCategory category = repository.findById(id)
+                .orElseThrow(
+                        () -> new CustomValidationException(
+                                List.of(new FieldError("projectCategory", "id", "Danh mục không tồn tại"))));
+        long projectCount = projectRepository.countByCategoryId(id);
+        if (projectCount > 0) {
+            throw new CustomValidationException(
+                    List.of(new FieldError("projectCategory", "id",
+                            "Danh mục này đang có dự án chạy, không thể xóa thuộc tính")));
+        }
+        boolean removed = false;
+        if (category.getSchemaDenifition() != null) {
+            removed = category.getSchemaDenifition().removeIf(def -> def.getFieldKey().equals(fieldKey));
+        }
+
+        if (!removed) {
+            throw new CustomValidationException(
+                    List.of(new FieldError("projectCategory", "fieldKey", "Thuộc tính không tồn tại")));
+        }
+        repository.save(category);
+    }
 }
