@@ -14,6 +14,7 @@ import vn.ezisolutions.cloud.product_service.core.exceptions.CustomValidationExc
 import vn.ezisolutions.cloud.product_service.documents.product.ProjectCategory;
 import vn.ezisolutions.cloud.product_service.dto.base.requests.PaginationRequest;
 import vn.ezisolutions.cloud.product_service.dto.base.requests.ProjectCategoryCreateRequest;
+import vn.ezisolutions.cloud.product_service.dto.base.requests.ProjectCategoryUpdateRequest;
 import vn.ezisolutions.cloud.product_service.dto.base.responses.ProjectCategoryResponse;
 import vn.ezisolutions.cloud.product_service.enums.CategoryType;
 import vn.ezisolutions.cloud.product_service.repositories.product.ProjectCategoryRepository;
@@ -91,8 +92,7 @@ public class ProjectCategoryService {
                     .build();
         }).collect(Collectors.toList());
 
-        return new BasePagination<>(new org.springframework.data.domain.PageImpl<>(responseList, request.getPageable(),
-                pageData.getTotalElements()));
+        return new BasePagination<>(new PageImpl<>(responseList, request.getPageable(), pageData.getTotalElements()));
     }
 
     private String toSnakeCase(String str) {
@@ -104,6 +104,9 @@ public class ProjectCategoryService {
         return noAccent.trim().replaceAll("[^a-z0-9\\s]", "").replaceAll("\\s+", "_");
     }
 
+    @Autowired
+    private MongoTemplate mongoTemplate;
+
     public void delete(String id) {
         if (!repository.existsById(id)) {
             throw new CustomValidationException(List.of(new ObjectError("id", "Danh mục không tồn tại")));
@@ -113,5 +116,27 @@ public class ProjectCategoryService {
             throw new CustomValidationException(List.of(new ObjectError("id", "Không thể xóa danh mục đã có dự án")));
         }
         repository.deleteById(id);
+    }
+
+    public ProjectCategory update(String id, ProjectCategoryUpdateRequest request) {
+        if (!repository.existsById(id)) {
+            throw new CustomValidationException(List.of(new ObjectError("id", "Danh mục không tồn tại")));
+        }
+        if (repository.existsByName(request.getName())) {
+            ProjectCategory existing = repository
+                    .findAllByNameLikeIgnoreCase(request.getName(), Pageable.unpaged())
+                    .getContent().stream().findFirst().orElse(null);
+            if (existing != null && !existing.getId().equals(id)) {
+                throw new CustomValidationException(
+                        List.of(new ObjectError("name", "Tên danh mục '" + request.getName() + "' đã tồn tại")));
+            }
+        }
+        Query query = new Query(Criteria.where("id").is(id));
+        Update update = new Update();
+        update.set("name", request.getName());
+        update.set("description", request.getDescription());
+        update.currentDate("updatedAt");
+        mongoTemplate.updateFirst(query, update, ProjectCategory.class);
+        return repository.findById(id).orElseThrow();
     }
 }
