@@ -27,6 +27,19 @@ public class AdminChatController {
             return BaseResponse.fail(e.getMessage());
         }
     }
+    // Lấy chi tiết tin nhắn của 1 hội thoại.
+
+    @GetMapping("/conversations/{id}/messages")
+    public BaseResponse getMessages(
+            @PathVariable("id") String conversationId,
+            @Valid @ModelAttribute PaginationRequest request) {
+        try {
+            Page<ChatMessage> messages = adminChatService.getMessages(conversationId, request);
+            return new BaseResponse(messages);
+        } catch (Exception e) {
+            return BaseResponse.fail(e.getMessage());
+        }
+    }
 
 
 }

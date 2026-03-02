@@ -36,5 +36,15 @@ public class AdminChatService {
         return conversationRepository.findAllByOrderByUpdatedAtDesc(pageable);
     }
 
+    // Lấy danh sách messages theo conversationId có phân trang.
+
+    public Page<ChatMessage> getMessages(String conversationId, PaginationRequest request) {
+        int page = (request.getPage() != null ? request.getPage() : 1) - 1;
+        int limit = request.getLimit() != null ? request.getLimit() : 50;
+        Pageable pageable = PageRequest.of(page, limit);
+
+        return messageRepository.findByConversationIdOrderByCreatedAtAsc(conversationId, pageable);
+    }
+
 
 }
