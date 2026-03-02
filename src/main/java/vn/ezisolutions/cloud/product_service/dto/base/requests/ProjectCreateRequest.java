@@ -20,8 +20,10 @@ public class ProjectCreateRequest {
 
     public Project toProject() {
         Project target = BaseConverter.convert(this, Project.class);
-        target.setCreatedBy(this.getOwner().getUsername());
-        target.setOwnerId(this.getOwner().getId());
+        if (this.getOwner() != null) {
+            target.setCreatedBy(this.getOwner().getUsername());
+            target.setOwnerId(this.getOwner().getId());
+        }
         target.setStatus(ProjectStatus.PENDING);
         return target;
     }
