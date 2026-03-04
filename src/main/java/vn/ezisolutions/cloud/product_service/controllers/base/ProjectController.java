@@ -2,11 +2,10 @@ package vn.ezisolutions.cloud.product_service.controllers.base;
 
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import vn.ezisolutions.cloud.product_service.core.AuthorizedUser;
 import vn.ezisolutions.cloud.product_service.core.BaseResponse;
 import vn.ezisolutions.cloud.product_service.dto.base.requests.ProjectCreateRequest;
@@ -20,8 +19,14 @@ public class ProjectController {
     @Autowired
     private ProjectService service;
 
+    @GetMapping("/category/{categoryId}")
+    public BaseResponse getByCategory(@PathVariable String categoryId, @PageableDefault(size = 10) Pageable pageable) {
+        return BaseResponse.success(service.getProjectsByCategory(categoryId, pageable));
+    }
+
     @PostMapping("")
-    public BaseResponse create(@AuthenticationPrincipal AuthorizedUser authorizedUser, @Valid @RequestBody ProjectCreateRequest request) {
+    public BaseResponse create(@AuthenticationPrincipal AuthorizedUser authorizedUser,
+            @Valid @RequestBody ProjectCreateRequest request) {
         request.setOwner(authorizedUser);
         try {
             ProjectCreateResponse response = service.save(request);

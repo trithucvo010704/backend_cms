@@ -12,7 +12,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CustomValidationException extends Exception {
+public class CustomValidationException extends RuntimeException {
     private String message;
     private List<ObjectError> errors;
 

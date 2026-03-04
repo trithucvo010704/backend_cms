@@ -11,8 +11,11 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.MongoId;
+import vn.ezisolutions.cloud.product_service.enums.CategoryType;
+import vn.ezisolutions.cloud.product_service.enums.FieldType;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -25,8 +28,12 @@ public class ProjectCategory {
     private String id;
 
     private String name;
+
+    private CategoryType type ;
     private String description;
 
+    @Field(name = "schema_definition")
+    private List<SchemaFieldDenifition> schemaDenifition ;
     @CreatedDate
     @Field(name = "created_at")
     @JsonProperty("created_at")
@@ -41,5 +48,26 @@ public class ProjectCategory {
 
     public enum TokenStatus {
         ACTIVE, INACTIVE, EXPIRED
+    }
+
+    // Class Inner cho truong dong
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SchemaFieldDenifition {
+        @Field(name = "field_key")
+        private String fieldKey;
+        private String label ;
+        private FieldType type ;
+        @Field(name = "is_required")
+        private Boolean isrequired ;
+//        private String placeholder;
+//        private String note ;
+        @Field(name = "default_value")
+        private String defaultValue ;
+        private String description ;
+        private List<String> options ; // Danh cho select
+
+
     }
 }
